@@ -2558,14 +2558,18 @@ cv.addEventListener('pointerdown', e=>{
   const y = e.clientY / H;
   if (y < 0.42 && (opts.oil || lvl('over'))){ tapTop(); return; }
   const now=performance.now(); if (now-(stick.lastTap||0)<300 && Math.hypot(e.clientX-(stick.lx||0),e.clientY-(stick.ly||0))<60) dash(); stick.lastTap=now; stick.lx=e.clientX; stick.ly=e.clientY;
-  if (stick.id!==null) return;
+  // v53: a new touch always takes the stick over, so a lost finger-up (iOS edge swipes, lifting over a button) can never leave it stuck
+  if (stick.id!==null && stick.id!==e.pointerId){ try{ cv.releasePointerCapture(stick.id); }catch(_){} }
   stick.id=e.pointerId; stick.ox=stick.x=e.clientX; stick.oy=stick.y=e.clientY; stick.active=true;
   try{ cv.setPointerCapture(e.pointerId); }catch(_){}
   e.preventDefault();
 });
 cv.addEventListener('pointermove', e=>{ if(e.pointerId===stick.id){ stick.x=e.clientX; stick.y=e.clientY; } });
 function endStick(e){ if(e.pointerId===stick.id){ stick.id=null; stick.active=false; } }
-cv.addEventListener('pointerup', endStick); cv.addEventListener('pointercancel', endStick);
+cv.addEventListener('pointerup', endStick); cv.addEventListener('pointercancel', endStick); cv.addEventListener('lostpointercapture', endStick);
+window.addEventListener('pointerup', endStick); window.addEventListener('pointercancel', endStick);
+const dropStick=()=>{ stick.id=null; stick.active=false; };
+window.addEventListener('touchend', e=>{ if (!e.touches.length) dropStick(); }, {passive:true}); window.addEventListener('touchcancel', dropStick, {passive:true}); window.addEventListener('blur', dropStick);
 document.addEventListener('gesturestart', e=>e.preventDefault());
 
 let autoVec=null;
