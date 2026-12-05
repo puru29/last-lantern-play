@@ -674,6 +674,29 @@ h1,h2{text-shadow:0 0 18px rgba(255,170,60,.5),0 2px 0 rgba(60,20,0,.6)}
 .tnode.r.can{animation:tpulse 1.4s ease-in-out infinite,rspin 6s linear infinite}
 @keyframes rspin{50%{filter:drop-shadow(0 0 12px #c9a6ff)}}
 .tdet .ltag{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+/* v53: tree detail = picture + name, next level, light bar */
+.tdet.rich{display:grid;grid-template-columns:132px 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:8px;align-items:center;text-align:left;padding:8px 10px 0;min-height:0}
+.tdet.rich .pic{position:relative;display:block;width:132px;aspect-ratio:14/10;border-radius:11px;overflow:hidden;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 60%,transparent),0 0 14px color-mix(in srgb,var(--c) 35%,transparent)}
+.tdet.rich .pic canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tdet.rich .picon{position:absolute;left:58%;top:44%;transform:translate(-50%,-50%);display:grid;place-items:center;color:#fff6e0;filter:drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 12px var(--c))}
+.tdet.rich .picon .gi{width:36px;height:36px}
+.tdet.rich .ntag{position:absolute;right:5px;top:5px;padding:1px 7px;border-radius:9px;background:var(--c);color:#1a0e24;font:700 10px/1.4 var(--body,system-ui);letter-spacing:.05em;text-transform:uppercase}
+.tdet.rich .tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tdet.rich b{font-size:17px;line-height:1.1}
+.tdet.rich .d{font-size:12.5px;max-width:none;line-height:1.25}
+.tdet.rich .num{font-family:var(--display);font-size:12.5px;font-variant-numeric:tabular-nums;color:#e8def5}.tdet.rich .num em{font-style:normal;color:#9be37a}
+.tdet.rich .rec{justify-content:flex-start}
+.tdet .lb{display:flex;flex-direction:column;gap:3px;margin-top:2px}
+.tdet .lbar{position:relative;height:7px;border-radius:4px;background:#241a38;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,210,120,.18)}
+.tdet .lbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#c87a20,#ffd27a);box-shadow:0 0 6px #ffb040}
+.tdet .lbar u{position:absolute;top:0;bottom:0}
+.tdet .lbar u.pay{background:repeating-linear-gradient(135deg,#ff5a5a 0 3px,#a02a3a 3px 6px);animation:lbblink 1s ease-in-out infinite}
+.tdet .lbar u.gain{background:#9be37a;animation:lbblink 1s ease-in-out infinite}
+@keyframes lbblink{50%{opacity:.45}}
+.tdet .lbt{display:flex;align-items:center;gap:4px;font-family:var(--display);font-size:12.5px}
+.tdet .lbt .fl{width:10px;height:13px;fill:currentColor}
+.tdet .lbt.pay{color:#ff8a8a}.tdet .lbt.gain{color:#9be37a}.tdet .lbt.free{color:#cbbfdc}
+.tdet.rich .take{grid-column:1/-1;justify-self:center;margin-top:2px}
 /* v45.5: evolutions are stars, rares are diamonds, powers are hexagons */
 .tree.web .tnode.e{width:58px;height:58px}
 .tree.web .tnode.e .hb,.tree.web .tnode.e .hi{clip-path:polygon(50% 0,62% 33%,97% 35%,70% 57%,80% 92%,50% 72%,20% 92%,30% 57%,3% 35%,38% 33%)}
@@ -2370,12 +2393,12 @@ function blip(freq, dur=0.08, type='sine', vol=0.06, slide=0){
 // scale steps from the root; prog = the scale degree each bar's chord is built on
 const THEMES = {
   camp:  {root:62, scale:[0,2,4,7,9],        bpm:62, prog:[0,3,1,4], lead:'box',   mel:0.38},
-  woods: {root:62, scale:[0,2,3,5,7,9,10],   bpm:74, prog:[0,5,2,6], lead:'box',   mel:0.34},
-  chapel:{root:57, scale:[0,2,3,5,7,8,10],   bpm:64, prog:[0,5,3,6], lead:'bell',  mel:0.28},
-  mines: {root:52, scale:[0,1,3,5,7,8,10],   bpm:84, prog:[0,1,0,6], lead:'pluck', mel:0.36},
-  frost: {root:59, scale:[0,2,3,5,7,8,10],   bpm:60, prog:[0,3,5,4], lead:'glass', mel:0.26},
-  sea:   {root:55, scale:[0,2,3,5,7,8,10],   bpm:56, prog:[0,5,6,4], lead:'bell',  mel:0.24},
-  tower: {root:55, scale:[0,2,3,5,7,8,11],   bpm:80, prog:[0,5,1,4], lead:'organ', mel:0.32},
+  woods: {root:62, scale:[0,2,3,5,7,9,10],   bpm:74, prog:[0,5,2,6], lead:'box',   mel:0.34, fbpm:118},
+  chapel:{root:57, scale:[0,2,3,5,7,8,10],   bpm:64, prog:[0,5,3,6], lead:'bell',  mel:0.28, fbpm:108},
+  mines: {root:52, scale:[0,1,3,5,7,8,10],   bpm:84, prog:[0,1,0,6], lead:'pluck', mel:0.36, fbpm:126},
+  frost: {root:59, scale:[0,2,3,5,7,8,10],   bpm:60, prog:[0,3,5,4], lead:'glass', mel:0.26, fbpm:104},
+  sea:   {root:55, scale:[0,2,3,5,7,8,10],   bpm:56, prog:[0,5,6,4], lead:'bell',  mel:0.24, fbpm:100},
+  tower: {root:55, scale:[0,2,3,5,7,8,11],   bpm:80, prog:[0,5,1,4], lead:'organ', mel:0.32, fbpm:124},
 };
 const MUS = { theme:null, next:0, step:0, mel:9, inten:0, swapAt:0 };
 const hz = m => 440*Math.pow(2,(m-69)/12);
@@ -2391,10 +2414,11 @@ function musInit(){
   MUS.noise=ac.createBuffer(1,ac.sampleRate*0.2,ac.sampleRate); { const d=MUS.noise.getChannelData(0); for (let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
 }
 // one note: a few oscillators through an envelope into the music bus
+const TAIL={pad:1.6,box:1.8,bell:2.8,glass:2.4,pluck:0.8,organ:0.5,bass:0.2,boom:2,tom:0.4,kick:0.45};
 function voice(kind, m, t, dur, vol){
   const out=ac.createGain(); out.connect(MUS.in);
   const env=(a,d)=>{ out.gain.setValueAtTime(0.0001,t); out.gain.exponentialRampToValueAtTime(vol,t+a); out.gain.exponentialRampToValueAtTime(0.0001,t+a+d); };
-  const osc=(type,f,g=1,det=0)=>{ const o=ac.createOscillator(), gg=ac.createGain(); o.type=type; o.frequency.value=f; o.detune.value=det; gg.gain.value=g; o.connect(gg); gg.connect(out._in||out); o.start(t); o.stop(t+dur+3); return o; };
+  const osc=(type,f,g=1,det=0)=>{ const o=ac.createOscillator(), gg=ac.createGain(); o.type=type; o.frequency.value=f; o.detune.value=det; gg.gain.value=g; o.connect(gg); gg.connect(out._in||out); o.start(t); o.stop(t+dur+(TAIL[kind]??0.4)); return o; };
   const f=hz(m);
   if (kind==='pad'){ const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=900; lp.connect(out); out._in=lp;
     out.gain.setValueAtTime(0.0001,t); out.gain.exponentialRampToValueAtTime(vol,t+1.2); out.gain.setValueAtTime(vol,t+Math.max(1.2,dur-0.6)); out.gain.exponentialRampToValueAtTime(0.0001,t+dur+1.4);
@@ -2407,6 +2431,22 @@ function voice(kind, m, t, dur, vol){
     out.gain.setValueAtTime(0.0001,t); out.gain.exponentialRampToValueAtTime(vol,t+0.06); out.gain.setValueAtTime(vol,t+dur*0.8); out.gain.exponentialRampToValueAtTime(0.0001,t+dur+0.4); osc('square',f,0.5); osc('sine',f*2,0.4); return; }
   if (kind==='bass'){ env(0.01,dur); osc('sine',f); osc('triangle',f*2,0.25); return; }
   if (kind==='kick'){ out.gain.setValueAtTime(vol,t); out.gain.exponentialRampToValueAtTime(0.0001,t+0.4); const o=osc('sine',110); o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(42,t+0.3); return; }
+  if (kind==='snare'){ const src=ac.createBufferSource(); src.buffer=MUS.noise; const bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1900; bp.Q.value=0.7; src.connect(bp); bp.connect(out);
+    out.gain.setValueAtTime(vol,t); out.gain.exponentialRampToValueAtTime(0.0001,t+0.16); src.start(t); src.stop(t+0.2);
+    const o=osc('triangle',190); o.frequency.setValueAtTime(190,t); o.frequency.exponentialRampToValueAtTime(120,t+0.08); return; }
+  if (kind==='tom'){ out.gain.setValueAtTime(vol,t); out.gain.exponentialRampToValueAtTime(0.0001,t+0.35); const o=osc('sine',f); o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*0.5,t+0.3); osc('triangle',f*1.5,0.2); return; }
+  if (kind==='sub'){ const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=6; lp.frequency.setValueAtTime(vol>0.09?1400:900,t); lp.frequency.exponentialRampToValueAtTime(160,t+dur*0.9); lp.connect(out); out._in=lp;
+    out.gain.setValueAtTime(0.0001,t); out.gain.exponentialRampToValueAtTime(vol,t+0.008); out.gain.exponentialRampToValueAtTime(0.0001,t+dur); osc('sawtooth',f,0.7,-6); osc('sawtooth',f,0.7,6); osc('sine',f/2,0.9); return; }
+  if (kind==='stab'){ const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.setValueAtTime(2800,t); lp.frequency.exponentialRampToValueAtTime(700,t+dur); lp.connect(out); out._in=lp;
+    out.gain.setValueAtTime(0.0001,t); out.gain.exponentialRampToValueAtTime(vol,t+0.012); out.gain.exponentialRampToValueAtTime(0.0001,t+dur); for (const d of [-12,0,12]) osc('sawtooth',f,0.4,d); osc('square',f/2,0.3); return; }
+  if (kind==='arp'){ const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.setValueAtTime(3200,t); lp.frequency.exponentialRampToValueAtTime(500,t+0.18); lp.connect(out); out._in=lp; env(0.003,0.22); osc('square',f,0.6); osc('sawtooth',f*2,0.2,7); return; }
+  if (kind==='boom'){ out.gain.setValueAtTime(vol,t); out.gain.exponentialRampToValueAtTime(0.0001,t+1.8); const o=osc('sine',80); o.frequency.setValueAtTime(80,t); o.frequency.exponentialRampToValueAtTime(26,t+1.2); const o2=osc('triangle',160,0.3); o2.frequency.exponentialRampToValueAtTime(40,t+0.5);
+    const src=ac.createBufferSource(); src.buffer=MUS.noise; src.loop=true; const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=900; const ng=ac.createGain(); ng.gain.setValueAtTime(0.8,t); ng.gain.exponentialRampToValueAtTime(0.001,t+0.9); src.connect(lp); lp.connect(ng); ng.connect(out); src.start(t); src.stop(t+1); return; }
+  if (kind==='crash'){ const src=ac.createBufferSource(); src.buffer=MUS.noise; src.loop=true; const hp=ac.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=4000; src.connect(hp); hp.connect(out);
+    out.gain.setValueAtTime(vol,t); out.gain.exponentialRampToValueAtTime(0.0001,t+dur); src.start(t); src.stop(t+dur+0.05); return; }
+  if (kind==='riser'){ const src=ac.createBufferSource(); src.buffer=MUS.noise; src.loop=true; const bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=4; bp.frequency.setValueAtTime(300,t); bp.frequency.exponentialRampToValueAtTime(5000,t+dur); src.connect(bp); bp.connect(out);
+    out.gain.setValueAtTime(0.0001,t); out.gain.exponentialRampToValueAtTime(vol,t+dur*0.95); out.gain.exponentialRampToValueAtTime(0.0001,t+dur+0.05); src.start(t); src.stop(t+dur+0.1);
+    const o=osc('sawtooth',f); o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*4,t+dur); return; }
   if (kind==='tick'){ const src=ac.createBufferSource(); src.buffer=MUS.noise; const hp=ac.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=6500; src.connect(hp); hp.connect(out);
     out.gain.setValueAtTime(vol,t); out.gain.exponentialRampToValueAtTime(0.0001,t+0.06); src.start(t); src.stop(t+0.1); return; }
 }
@@ -2417,7 +2457,35 @@ function musWant(){
   if (mode==='end' || mode==='relight') return null;
   return STG().id;
 }
+// v53: the camp keeps the calm score; a night is a fight (driving drums, pulsing bass, arpeggios) and a boss is heavier still
+const musBoss = () => MUS.theme!=='camp' && S && S.enemies ? (S.enemies.some(x=>!x.dead && ETYPE[x.type].final) ? 2 : S.enemies.some(x=>!x.dead && ETYPE[x.type].boss) ? 1 : 0) : 0;
+const BOSS_SCALE=[0,1,3,5,7,8,10], BOSS_PROG=[0,0,1,6];
 function musStep(T, i, t, spb){
+  if (MUS.theme==='camp') return musCalm(T,i,t,spb);
+  const boss=musBoss(), BT=boss?{...T, scale:BOSS_SCALE, prog:BOSS_PROG}:T, bar=Math.floor(i/8), e=i%8, cd=BT.prog[bar%BT.prog.length], k=MUS.inten, delve=!!(S&&S.delve);
+  const warn=S&&S.bossWarn>0;
+  // drums: kick on the beat, snare on 2 and 4, hats on every eighth (16ths when it gets busy)
+  if (warn){ if (e%2===0) voice('tom', 55+(e===6?3:0), t, 0.3, 0.16); }
+  else if (boss){ if (e%2===0 || e===3 || e===7) voice('kick',0,t,0.4,0.2); if (e===2||e===6) voice('snare',0,t,0.2,0.12);
+    if (bar%2===1 && e>=4) voice('tom', 50-(e-4)*3, t, 0.3, 0.14); }
+  else { if (e===0||e===4||(k>0.4&&(e===2||e===6))||(k>0.75&&e===7)) voice('kick',0,t,0.4,0.15+0.06*k); if (e===2||e===6) voice('snare',0,t,0.2,0.06+0.04*k); }
+  if (!warn){ voice('tick',0,t,0.06,boss?0.03:0.018+0.012*k); if (boss || k>0.7) voice('tick',0,t+spb/2,0.06,0.014); }
+  if (bar%4===3 && e===7 && !boss && !warn){ voice('tom',52,t,0.3,0.12); voice('tom',47,t+spb/2,0.3,0.12); }
+  if (bar%4===0 && e===0 && i>0) voice('crash',0,t,1.4,boss?0.07:0.04);
+  // bass: a pulsing eighth-note line, root with an octave kick on the off-beats
+  const root=degNote(BT,cd,-2); voice('sub', root+(e%2===1 && (boss||k>0.5)?12:0), t, spb*0.9, boss?0.12:0.075+0.03*k);
+  if (e===0) for (const o of [0,2,4]) voice('pad', degNote(BT,cd+o,-1), t, spb*8, boss?0.03:0.022);
+  // arpeggio climbs the chord, more of it with the crowd
+  if (boss || k>0.25 || bar%2===1){ const a=[0,2,4,7,4,2,0,4][e]; voice('arp', degNote(BT,cd+a,0), t, spb, boss?0.035:0.022+0.015*k); }
+  // brass stabs for bosses
+  if (boss && (e===0 || e===3 || (boss>1 && e===6))) for (const o of [0,2,4]) voice('stab', degNote(BT,cd+o,-1), t, spb*(e===0?1.6:0.8), 0.03);
+  // the map's own lead keeps playing on top, a little busier
+  const pr=(e%2===0?1:0.4)*(T.mel+0.25+0.25*k)*(delve?0.8:1)*(boss?0.7:1);
+  if (Math.random()<pr){ let d=MUS.mel+[-2,-1,-1,1,1,2][Math.floor(Math.random()*6)];
+    if (e===0||e===4){ const ct=[cd,cd+2,cd+4].map(x=>x+7*Math.round((MUS.mel-x)/7)); d=ct.reduce((a,b)=>Math.abs(b-MUS.mel)<Math.abs(a-MUS.mel)?b:a); }
+    d=Math.max(5,Math.min(13,d)); MUS.mel=d; voice(T.lead, degNote(BT,d,boss?1:0), t, spb*(T.lead==='organ'?1.4:1.6), T.lead==='organ'?0.03:0.055); }
+}
+function musCalm(T, i, t, spb){
   const bar=Math.floor(i/8), e=i%8, cd=T.prog[bar%T.prog.length], camp=MUS.theme==='camp';
   const delve=!!(S&&S.delve&&!camp), boss=!camp && S && S.enemies && S.enemies.some(x=>ETYPE[x.type].boss && !x.dead), k=MUS.inten;
   if (e===0){ for (const o of [0,2,4]) voice('pad', degNote(T,cd+o,-1), t, spb*8, camp?0.03:0.026);
@@ -2444,9 +2512,16 @@ function musTick(){
     const want_k=Math.min(1, n/35 + (S.light<35?0.25:0)); MUS.inten+=(want_k-MUS.inten)*0.02;
     MUS.filt.frequency.setTargetAtTime(500+4500*Math.max(0,Math.min(1,S.light/Math.max(1,maxLight()))), now, 0.5); }
   else if (MUS.theme==='camp'){ MUS.inten*=0.98; MUS.filt.frequency.setTargetAtTime(5000, now, 0.5); }
-  const spb=60/(T.bpm*(S&&S.delve&&MUS.theme!=='camp'?0.9:1))/2;
+  const bm=MUS.theme==='camp'?T.bpm:(T.fbpm||T.bpm*1.5)*(musBoss()?1.1:1)*(S&&S.delve?0.94:1), spb=60/bm/2;
   if (MUS.next<now-0.5) MUS.next=now+0.05;
   while (MUS.next<now+0.3){ if (vol>0) musStep(T, MUS.step, MUS.next, spb); MUS.step++; MUS.next+=spb; }
+}
+// v53: one-off hits over the score: a 4 s riser before a boss, a big boom when it lands, a crash when it falls
+function musCue(k){
+  if (!ac || !MUS.bus || opts.music===false) return; const t=ac.currentTime+0.02, T=THEMES[MUS.theme]||THEMES.woods;
+  if (k==='warn') voice('riser', T.root-24, t, 3.9, 0.05);
+  if (k==='boss'){ voice('boom',0,t,2,0.36); voice('crash',0,t,2.2,0.09); for (const o of [0,3,7]) voice('stab', T.root-12+o, t, 1.2, 0.05); MUS.step=Math.ceil(MUS.step/8)*8; }
+  if (k==='fall'){ voice('crash',0,t,2.6,0.1); voice('boom',0,t,2,0.35); }
 }
 // short phrases at the end of a night
 function musSting(won){
@@ -2742,7 +2817,7 @@ function bossTick(dt){
   if (S.bossWarn>0){ S.bossWarn-=dt; S.shake=Math.max(S.shake,2.5); S.beat=Math.max(S.beat||0,0.5); if ((S.warnBeat=(S.warnBeat||0)+dt)>0.8){ S.warnBeat=0; blip(48,0.5,'sine',0.12,0.8); } }
   for (const e of S.enemies){ const B=ETYPE[e.type]; if (!B.boss||e.dead||e.rage) continue;
     if (e.hp<e.max*0.5){ e.rage=true; e.spd*=1.25; e.flash=0.4; S.shake=12; S.hitstop=0.12; roar(B.final); S.fx.push({bw:true,x:e.x,y:e.y,t:0,life:0.8,R:200,col:BCOL[e.type]||'#ff5d8f'}); burst(e.x,e.y,BCOL[e.type]||'#ff5d8f',30); } } }
-function bossFall(e){ const B=ETYPE[e.type], big=!!B.final, col=BCOL[e.type]||COL.gold; S.bossDown=(S.bossDown||0)+1;
+function bossFall(e){ const B=ETYPE[e.type], big=!!B.final, col=BCOL[e.type]||COL.gold; S.bossDown=(S.bossDown||0)+1; musCue('fall');
   S.bossFallT=big?1.6:0.8; S.hitstop=big?0.3:0.15; S.shake=big?20:12; S.whiteT=big?0.5:0.25; S.fallCol=col; S.fallName=B.name; S.fallBig=big; S.fallAt=0;
   for (let i=0;i<3;i++) S.fx.push({bw:true,x:e.x,y:e.y,t:-i*0.14,life:1.1,R:(big?300:180)+i*70,col:i===0?'#fff3c4':col});
   burst(e.x,e.y,col,big?70:40); burst(e.x,e.y,'#fff3c4',big?40:20);
@@ -2981,8 +3056,8 @@ function spawning(dt){
     const n = Math.round(Math.min(28, 9 + w*2.5) * calm);
     for (let i=0;i<n && S.enemies.length<T.enemyCap;i++) spawn(w>=3&&i%3===0?RS().fast:RS().grunt, i/n*Math.PI*2);
   }
-  if (!S.bossWarn && !S.bossSpawned && S.t>=T.bossAt-(sup('echo')?60:0)-4){ S.bossWarn=4; }
-  if (!S.bossSpawned && S.t>=T.bossAt-(sup('echo')?60:0)){ S.bossSpawned=true; S.bossWarn=0; const bt=RS().boss; S.boss=spawn(bt,undefined,330); S.zoomPulse=2; const cut=0.1*S.shrinesLit; S.boss.hp*=1-cut; S.boss.max=S.boss.hp; const wk='Weak to '+TNAME[ETYPE[bt].weak]; S.banner={text:ETYPE[bt].name, sub:cut?`${wk} · ${S.shrinesLit} shrines lit, ${Math.round(cut*100)}% weaker`:wk, t:0, col:'#ff5d8f'}; blip(70,1.2,'sawtooth',0.12,0.5); S.shake=10;
+  if (!S.bossWarn && !S.bossSpawned && S.t>=T.bossAt-(sup('echo')?60:0)-4){ S.bossWarn=4; musCue('warn'); }
+  if (!S.bossSpawned && S.t>=T.bossAt-(sup('echo')?60:0)){ S.bossSpawned=true; S.bossWarn=0; musCue('boss'); const bt=RS().boss; S.boss=spawn(bt,undefined,330); S.zoomPulse=2; const cut=0.1*S.shrinesLit; S.boss.hp*=1-cut; S.boss.max=S.boss.hp; const wk='Weak to '+TNAME[ETYPE[bt].weak]; S.banner={text:ETYPE[bt].name, sub:cut?`${wk} · ${S.shrinesLit} shrines lit, ${Math.round(cut*100)}% weaker`:wk, t:0, col:'#ff5d8f'}; blip(70,1.2,'sawtooth',0.12,0.5); S.shake=10;
     if (helps('sefa')){ S.boss.hp*=0.9; S.boss.max=S.boss.hp; for (const e of S.enemies) e.stun=3; S.rings.length=0; S.fx.push({ring:true,x:S.px,y:S.py,t:0,life:0.8,R:300,white:true}); S.banner.sub+=' · Sefa rang the bell'; setTimeout(()=>blip(392,1.4,'triangle',0.08,1),300); }
     S.banner=null; bossIntro(S.boss,true); }
 }
@@ -5810,6 +5885,15 @@ function treeTake(kind,id){
   else { const next=lvl(id)+1; markSeen('seenUp',id); S.up[id]=next; if (id==='debt'){ S.debt=40; S.light=maxLight(); } if (id==='gamble') S.rerolls++; if (S.startPick==='open') S.startPick=false; blip(784,0.15,'triangle',0.06); setTimeout(()=>blip(1175,0.12,'triangle',0.04),60); }
   S.light=Math.min(S.light,maxLight()); lightPaid(m0,r0); renderStrip(); S.treeSel=null;
   $('levelPanel').hidden=true; if (S.pendingLevels>0) openLevel(); else { mode='play'; last=performance.now(); } }
+// v53: light cost as a picture: your max light bar, with the part this power holds back cut out in red (or given back in green)
+const FLAME_IC='<svg class="fl" viewBox="0 0 12 16"><path d="M6 0C7 4 11 6 11 10.5A5 5 0 0 1 1 10.5C1 8 2.5 6.5 3.5 5.5C3.5 7.5 4.5 8.5 5.5 8.5C4.5 5.5 5 2.5 6 0Z"/></svg>';
+function lightBar(extra){ const before=Math.round(maxLight()), after=Math.round(Math.max(30,Math.min(100,before-extra))), d=after-before;
+  const lo=Math.min(before,after), hi=Math.max(before,after);
+  return `<span class="lb"><span class="lbar"><i style="width:${lo}%"></i><u class="${d<0?'pay':'gain'}" style="left:${Math.min(lo,97)}%;width:${Math.max(3,hi-lo)}%"></u></span><span class="lbt ${d<0?'pay':'gain'}">${FLAME_IC}${d<0?'−':'+'}${Math.abs(d)} max light</span></span>`; }
+function treeCost(u,next){ const extra=reserveOf(u.id,next)-reserveOf(u.id,next-1)-(u.gain||0);
+  if (extra) return lightBar(extra);
+  const t=costChip(u,next).replace(/<[^>]+>/g,''), k=/Free/.test(t)?'free':/Feeds|\+/.test(t)?'gain':t?'pay':'free';
+  return `<span class="lb"><span class="lbt ${k}">${FLAME_IC}${t||'No light cost'}</span></span>`; }
 function renderTree(){
   if (!S.tree) buildTree();
   const T=S.tree, n=T.w.length, sl=slotUse(), ready=evoReady().map(e=>e.id);
@@ -5856,9 +5940,14 @@ function renderTree(){
   const lk=S.treeSel&&S.treeSel.startsWith('lock:')?+S.treeSel.slice(5):-1;
   const sel=S.treeSel && nodes.find(o=>o.k+':'+o.id===S.treeSel);
   const det=document.createElement('div'); det.className='tdet';
-  if (sel){ if (sel.k==='r'){ const r=RARE_BY[sel.id]; det.innerHTML=`<span class="ltag" style="color:${r.col}">Rare · one per night</span><b style="color:${r.col}">${r.name}</b><span class="d">${r.d}</span><span class="ft">${r.cost?`<span class="cost pay">−${r.cost} max light</span>`:'<span class="cost pay">Drains light</span>'}</span>`; }
-    else if (sel.k==='e'){ const E=EVOS.find(e=>e.id===sel.id); det.innerHTML=`<b style="color:${E.col}">${E.name}</b><span class="d">${EVO_SHORT[E.id]||E.d}</span><span class="rec">${icon(E.need[0][0])}<i>Lv 4</i><i>+</i>${icon(E.need[1][0])}</span>`; }
-    else { const u=UPG_BY[sel.id], next=lvl(u.id)+1; det.innerHTML=`<b style="color:${ucol(u)}">${u.name}${lvl(u.id)?` <small>Lv ${next}</small>`:''}</b><span class="d">${SHORT[u.id]||u.d(next)}</span><span class="ft">${sel.can?costChip(u,next):''}</span>`; }
+  if (sel){ // v53: a picture of the power, what the next level does, and a light bar showing what it costs
+    det.classList.add('rich');
+    if (sel.k==='r'){ const r=RARE_BY[sel.id]; det.style.setProperty('--c',r.col); det.innerHTML=`${picHTML('rare:'+r.id,r.col,null,icon(r.ic),'Rare')}<span class="tx"><b style="color:${r.col}">${r.name}</b><span class="d">${r.d}</span>${r.cost?lightBar(r.cost):'<span class="lb"><span class="lbt pay">'+FLAME_IC+'Drains light</span></span>'}</span>`; }
+    else if (sel.k==='e'){ const E=EVOS.find(e=>e.id===sel.id); det.style.setProperty('--c',E.col); det.innerHTML=`${picHTML('evo:'+E.id,E.col,UTILE[E.id]||UTILE[E.need[0][0]],icon(E.need[0][0]),'Evolve')}<span class="tx"><b style="color:${E.col}">${E.name}</b><span class="d">${EVO_SHORT[E.id]||E.d}</span><span class="rec">${icon(E.need[0][0])}<i>Lv 4</i><i>+</i>${icon(E.need[1][0])}<i>=</i>${icon('evo')}</span><span class="lb"><span class="lbt free">${FLAME_IC}No light cost</span></span></span>`; }
+    else { const u=UPG_BY[sel.id], L=lvl(u.id), next=Math.min(u.max,L+1), col=ucol(u); det.style.setProperty('--c',col);
+      const maxed=L>=u.max || (sel.k==='w' && L>=cap4(u.id) && !sel.can);
+      det.innerHTML=`${picHTML(u.id,col,isWeapon(u)?UTILE[u.id]:null,icon(BOOSTS[u.id]&&BOOSTS[u.id]!==u.id?BOOSTS[u.id]:u.id),L?'Lv '+next:'New')}<span class="tx"><b style="color:${col}">${u.name}</b><span class="d">${SHORT[u.id]||u.d(next)}</span>${maxed?'':numLine(u,next)}${maxed?'':treeCost(u,next)}</span>`; }
+    fillPics(det);
     const tb=document.createElement('button'); tb.className='take'; tb.id='treeTake'; tb.textContent=sel.can?(sel.k==='e'?'Evolve':sel.k==='r'?'Claim':'Light it'):sel.own?(sel.done?'Done':'Maxed'):LOCKTXT(sel); tb.disabled=!sel.can; tb.onclick=()=>treeTake(sel.k,sel.id); det.appendChild(tb); }
   else if (lk>=0){ const st=STAGES[Math.min(STAGES.length-1,lk-3)]; det.innerHTML=`<b style="color:#bfb2d0">New branch</b><span class="d">Reach dawn in ${st.name}</span>`; }
   else det.innerHTML=`<span class="d">Tap a glowing power</span>`;
